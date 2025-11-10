@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/DMA_Boundaries_SummarizeWithin_0.js"></script>
+        <script src="data/Pipes_DMA_1.js"></script>
+        <script src="data/Valves_With_DMA_2.js"></script>
+        <script src="data/Buildings_3.js"></script>
+        <script src="data/Meters_With_DMA_Linked_4.js"></script>
+        <script src="data/Connections_Quality_5.js"></script>
+        <script src="data/Hydrants_6.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[28.42083479991472,45.96956777476509],[28.427355991346733,45.977623364181106]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function pop_DMA_Boundaries_SummarizeWithin_0(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['DMA_ID'] !== null ? autolinker.link(String(feature.properties['DMA_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pipe_Length'] !== null ? autolinker.link(String(feature.properties['Pipe_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['House_Count'] !== null ? autolinker.link(String(feature.properties['House_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pipe_Length_km'] !== null ? autolinker.link(String(feature.properties['Pipe_Length_km']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Breaks_per_km'] !== null ? autolinker.link(String(feature.properties['Breaks_per_km']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_user'] !== null ? autolinker.link(String(feature.properties['created_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_user'] !== null ? autolinker.link(String(feature.properties['last_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edit'] !== null ? autolinker.link(String(feature.properties['last_edit']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Length'] !== null ? autolinker.link(String(feature.properties['Shape_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Area'] !== null ? autolinker.link(String(feature.properties['Shape_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['sum_Shape_Length'] !== null ? autolinker.link(String(feature.properties['sum_Shape_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['sum_Length_KILOMETERS'] !== null ? autolinker.link(String(feature.properties['sum_Length_KILOMETERS']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Polyline_Count'] !== null ? autolinker.link(String(feature.properties['Polyline_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_DMA_Boundaries_SummarizeWithin_0_0(feature) {
+            switch(String(feature.properties['DMA_ID'])) {
+                case 'DMA1':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(48,18,59,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA10':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(61,52,137,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA11':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(68,85,196,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA12':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(71,115,235,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA13':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(67,144,254,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA14':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(51,173,247,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA15':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(31,201,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA16':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(24,223,191,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA17':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(42,239,161,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA18':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(81,250,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA19':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(126,255,85,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA2':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(164,252,60,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA20':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(194,242,52,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA21':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(222,224,55,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA22':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(242,201,58,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA3':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(253,175,53,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA4':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(254,143,41,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA5':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(246,109,25,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA6':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(233,77,13,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA7':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(214,53,6,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA8':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(189,32,2,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'DMA9':
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(157,16,1,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(122,4,3,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_DMA_Boundaries_SummarizeWithin_0');
+        map.getPane('pane_DMA_Boundaries_SummarizeWithin_0').style.zIndex = 400;
+        map.getPane('pane_DMA_Boundaries_SummarizeWithin_0').style['mix-blend-mode'] = 'normal';
+        var layer_DMA_Boundaries_SummarizeWithin_0 = new L.geoJson(json_DMA_Boundaries_SummarizeWithin_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_DMA_Boundaries_SummarizeWithin_0',
+            layerName: 'layer_DMA_Boundaries_SummarizeWithin_0',
+            pane: 'pane_DMA_Boundaries_SummarizeWithin_0',
+            onEachFeature: pop_DMA_Boundaries_SummarizeWithin_0,
+            style: style_DMA_Boundaries_SummarizeWithin_0_0,
+        });
+        bounds_group.addLayer(layer_DMA_Boundaries_SummarizeWithin_0);
+        map.addLayer(layer_DMA_Boundaries_SummarizeWithin_0);
+        function pop_Pipes_DMA_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Entity'] !== null ? autolinker.link(String(feature.properties['Entity']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Layer'] !== null ? autolinker.link(String(feature.properties['Layer']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['DMA_ID'] !== null ? autolinker.link(String(feature.properties['DMA_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Length'] !== null ? autolinker.link(String(feature.properties['Shape_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Ag_Year'] !== null ? autolinker.link(String(feature.properties['Ag_Year']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Breaks'] !== null ? autolinker.link(String(feature.properties['Breaks']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Diameter'] !== null ? autolinker.link(String(feature.properties['Diameter']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Material'] !== null ? autolinker.link(String(feature.properties['Material']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Condition'] !== null ? autolinker.link(String(feature.properties['Condition']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pipe_ID'] !== null ? autolinker.link(String(feature.properties['Pipe_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_user'] !== null ? autolinker.link(String(feature.properties['created_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_user'] !== null ? autolinker.link(String(feature.properties['last_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edit'] !== null ? autolinker.link(String(feature.properties['last_edit']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Last_Update'] !== null ? autolinker.link(String(feature.properties['Last_Update']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Editor'] !== null ? autolinker.link(String(feature.properties['Editor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Pipes_DMA_1_0(feature) {
+            switch(String(feature.properties['Diameter'])) {
+                case '50':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(212,87,160,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '80':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(226,162,35,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '100':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(43,238,29,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '110':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(229,52,43,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '150':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(23,214,70,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '160':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(176,14,221,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '200':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(174,204,104,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '225':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(213,69,108,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '250':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(106,209,43,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '280':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(41,184,220,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '300':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(135,227,216,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '400':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(235,73,219,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '450':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(66,140,219,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '500':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(135,49,234,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '600':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(58,84,216,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '800':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(231,229,106,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '900':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(214,156,124,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '1000':
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(89,229,168,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_Pipes_DMA_1',
+                opacity: 1,
+                color: 'rgba(50,19,227,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_Pipes_DMA_1');
+        map.getPane('pane_Pipes_DMA_1').style.zIndex = 401;
+        map.getPane('pane_Pipes_DMA_1').style['mix-blend-mode'] = 'normal';
+        var layer_Pipes_DMA_1 = new L.geoJson(json_Pipes_DMA_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Pipes_DMA_1',
+            layerName: 'layer_Pipes_DMA_1',
+            pane: 'pane_Pipes_DMA_1',
+            onEachFeature: pop_Pipes_DMA_1,
+            style: style_Pipes_DMA_1_0,
+        });
+        bounds_group.addLayer(layer_Pipes_DMA_1);
+        map.addLayer(layer_Pipes_DMA_1);
+        function pop_Valves_With_DMA_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Layer'] !== null ? autolinker.link(String(feature.properties['Layer']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Valve_Type'] !== null ? autolinker.link(String(feature.properties['Valve_Type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Diameter_mm'] !== null ? autolinker.link(String(feature.properties['Diameter_mm']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Status'] !== null ? autolinker.link(String(feature.properties['Status']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pipe_ID'] !== null ? autolinker.link(String(feature.properties['Pipe_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['DMA_ID_1'] !== null ? autolinker.link(String(feature.properties['DMA_ID_1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Breaks_per_km'] !== null ? autolinker.link(String(feature.properties['Breaks_per_km']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_user'] !== null ? autolinker.link(String(feature.properties['last_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edit'] !== null ? autolinker.link(String(feature.properties['last_edit']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['X_Coord'] !== null ? autolinker.link(String(feature.properties['X_Coord']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Y_Coord'] !== null ? autolinker.link(String(feature.properties['Y_Coord']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Valves_With_DMA_2_0() {
+            return {
+                pane: 'pane_Valves_With_DMA_2',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/Valves_With_DMA_2.svg',
+            iconSize: [15.2, 15.2]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Valves_With_DMA_2');
+        map.getPane('pane_Valves_With_DMA_2').style.zIndex = 402;
+        map.getPane('pane_Valves_With_DMA_2').style['mix-blend-mode'] = 'normal';
+        var layer_Valves_With_DMA_2 = new L.geoJson(json_Valves_With_DMA_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Valves_With_DMA_2',
+            layerName: 'layer_Valves_With_DMA_2',
+            pane: 'pane_Valves_With_DMA_2',
+            onEachFeature: pop_Valves_With_DMA_2,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_Valves_With_DMA_2_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Valves_With_DMA_2);
+        map.addLayer(layer_Valves_With_DMA_2);
+        function pop_Buildings_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Length'] !== null ? autolinker.link(String(feature.properties['Shape_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Area'] !== null ? autolinker.link(String(feature.properties['Shape_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Buildings_3_0() {
+            return {
+                pane: 'pane_Buildings_3',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Buildings_3');
+        map.getPane('pane_Buildings_3').style.zIndex = 403;
+        map.getPane('pane_Buildings_3').style['mix-blend-mode'] = 'normal';
+        var layer_Buildings_3 = new L.geoJson(json_Buildings_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Buildings_3',
+            layerName: 'layer_Buildings_3',
+            pane: 'pane_Buildings_3',
+            onEachFeature: pop_Buildings_3,
+            style: style_Buildings_3_0,
+        });
+        bounds_group.addLayer(layer_Buildings_3);
+        map.addLayer(layer_Buildings_3);
+        function pop_Meters_With_DMA_Linked_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape'] !== null ? autolinker.link(String(feature.properties['Shape']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Join_Count'] !== null ? autolinker.link(String(feature.properties['Join_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['CUSTOMER_NAME'] !== null ? autolinker.link(String(feature.properties['CUSTOMER_NAME']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['X'] !== null ? autolinker.link(String(feature.properties['X']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Y'] !== null ? autolinker.link(String(feature.properties['Y']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['HCN'] !== null ? autolinker.link(String(feature.properties['HCN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['BRANCH_NAME'] !== null ? autolinker.link(String(feature.properties['BRANCH_NAME']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['METER_ID'] !== null ? autolinker.link(String(feature.properties['METER_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['DMA_ID'] !== null ? autolinker.link(String(feature.properties['DMA_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_user'] !== null ? autolinker.link(String(feature.properties['created_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edit'] !== null ? autolinker.link(String(feature.properties['last_edit']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Zone_Name'] !== null ? autolinker.link(String(feature.properties['Zone_Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Street_Name'] !== null ? autolinker.link(String(feature.properties['Street_Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['District_Name'] !== null ? autolinker.link(String(feature.properties['District_Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Building_ID'] !== null ? autolinker.link(String(feature.properties['Building_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meter_Type'] !== null ? autolinker.link(String(feature.properties['Meter_Type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meter_Status'] !== null ? autolinker.link(String(feature.properties['Meter_Status']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Reading_Status'] !== null ? autolinker.link(String(feature.properties['Reading_Status']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Last_Reading_Date'] !== null ? autolinker.link(String(feature.properties['Last_Reading_Date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Last_Reading_Value'] !== null ? autolinker.link(String(feature.properties['Last_Reading_Value']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Customer_Phone'] !== null ? autolinker.link(String(feature.properties['Customer_Phone']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Account_No'] !== null ? autolinker.link(String(feature.properties['Account_No']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Avg_Daily_Consumption'] !== null ? autolinker.link(String(feature.properties['Avg_Daily_Consumption']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Leakage_Flag'] !== null ? autolinker.link(String(feature.properties['Leakage_Flag']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NRW_Flag'] !== null ? autolinker.link(String(feature.properties['NRW_Flag']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Last_Maintenance'] !== null ? autolinker.link(String(feature.properties['Last_Maintenance']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Inspector_Name'] !== null ? autolinker.link(String(feature.properties['Inspector_Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Updated_Date'] !== null ? autolinker.link(String(feature.properties['Updated_Date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Sync_Status'] !== null ? autolinker.link(String(feature.properties['Sync_Status']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Building_No'] !== null ? autolinker.link(String(feature.properties['Building_No']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meter_Size'] !== null ? autolinker.link(String(feature.properties['Meter_Size']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meter_Model'] !== null ? autolinker.link(String(feature.properties['Meter_Model']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Customer_Type'] !== null ? autolinker.link(String(feature.properties['Customer_Type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Maintenance_Status'] !== null ? autolinker.link(String(feature.properties['Maintenance_Status']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Avg_Consumption'] !== null ? autolinker.link(String(feature.properties['Avg_Consumption']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Leak_Flag'] !== null ? autolinker.link(String(feature.properties['Leak_Flag']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Maintenance_Date'] !== null ? autolinker.link(String(feature.properties['Maintenance_Date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Updated_By'] !== null ? autolinker.link(String(feature.properties['Updated_By']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Data_Source'] !== null ? autolinker.link(String(feature.properties['Data_Source']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Meters_With_DMA_Linked_4_0() {
+            return {
+                pane: 'pane_Meters_With_DMA_Linked_4',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/Meters_With_DMA_Linked_4.svg',
+            iconSize: [7.6, 7.6]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Meters_With_DMA_Linked_4');
+        map.getPane('pane_Meters_With_DMA_Linked_4').style.zIndex = 404;
+        map.getPane('pane_Meters_With_DMA_Linked_4').style['mix-blend-mode'] = 'normal';
+        var layer_Meters_With_DMA_Linked_4 = new L.geoJson(json_Meters_With_DMA_Linked_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Meters_With_DMA_Linked_4',
+            layerName: 'layer_Meters_With_DMA_Linked_4',
+            pane: 'pane_Meters_With_DMA_Linked_4',
+            onEachFeature: pop_Meters_With_DMA_Linked_4,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_Meters_With_DMA_Linked_4_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Meters_With_DMA_Linked_4);
+        map.addLayer(layer_Meters_With_DMA_Linked_4);
+        function pop_Connections_Quality_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Join_Count'] !== null ? autolinker.link(String(feature.properties['Join_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['TARGET_FID'] !== null ? autolinker.link(String(feature.properties['TARGET_FID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meters_Layer_POINT_X'] !== null ? autolinker.link(String(feature.properties['Meters_Layer_POINT_X']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meters_Layer_POINT_Y'] !== null ? autolinker.link(String(feature.properties['Meters_Layer_POINT_Y']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meters_Near_Pipes_NEAR_X'] !== null ? autolinker.link(String(feature.properties['Meters_Near_Pipes_NEAR_X']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meters_Near_Pipes_NEAR_Y'] !== null ? autolinker.link(String(feature.properties['Meters_Near_Pipes_NEAR_Y']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Meters_Near_Pipes_IN_FID'] !== null ? autolinker.link(String(feature.properties['Meters_Near_Pipes_IN_FID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Length_1'] !== null ? autolinker.link(String(feature.properties['Shape_Length_1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['DMA_ID'] !== null ? autolinker.link(String(feature.properties['DMA_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pipe_Length'] !== null ? autolinker.link(String(feature.properties['Pipe_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['House_Count'] !== null ? autolinker.link(String(feature.properties['House_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Breaks_per_km'] !== null ? autolinker.link(String(feature.properties['Breaks_per_km']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_user'] !== null ? autolinker.link(String(feature.properties['created_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_user'] !== null ? autolinker.link(String(feature.properties['last_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edit'] !== null ? autolinker.link(String(feature.properties['last_edit']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Valve_Count'] !== null ? autolinker.link(String(feature.properties['Valve_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Break_Count'] !== null ? autolinker.link(String(feature.properties['Break_Count']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Length_m'] !== null ? autolinker.link(String(feature.properties['Length_m']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Quality_Flag'] !== null ? autolinker.link(String(feature.properties['Quality_Flag']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Length'] !== null ? autolinker.link(String(feature.properties['Shape_Length']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Connections_Quality_5_0() {
+            return {
+                pane: 'pane_Connections_Quality_5',
+                opacity: 1,
+                color: 'rgba(145,82,45,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Connections_Quality_5');
+        map.getPane('pane_Connections_Quality_5').style.zIndex = 405;
+        map.getPane('pane_Connections_Quality_5').style['mix-blend-mode'] = 'normal';
+        var layer_Connections_Quality_5 = new L.geoJson(json_Connections_Quality_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Connections_Quality_5',
+            layerName: 'layer_Connections_Quality_5',
+            pane: 'pane_Connections_Quality_5',
+            onEachFeature: pop_Connections_Quality_5,
+            style: style_Connections_Quality_5_0,
+        });
+        bounds_group.addLayer(layer_Connections_Quality_5);
+        map.addLayer(layer_Connections_Quality_5);
+        function pop_Hydrants_6(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Hydrant_ID'] !== null ? autolinker.link(String(feature.properties['Hydrant_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_user'] !== null ? autolinker.link(String(feature.properties['created_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_user'] !== null ? autolinker.link(String(feature.properties['last_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edit'] !== null ? autolinker.link(String(feature.properties['last_edit']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Hydrant_Type'] !== null ? autolinker.link(String(feature.properties['Hydrant_Type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Condition'] !== null ? autolinker.link(String(feature.properties['Condition']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pressure_Bar'] !== null ? autolinker.link(String(feature.properties['Pressure_Bar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Pipe_Diameter_mm'] !== null ? autolinker.link(String(feature.properties['Pipe_Diameter_mm']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nearest_Valve_ID'] !== null ? autolinker.link(String(feature.properties['Nearest_Valve_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nearest_Pipe_ID'] !== null ? autolinker.link(String(feature.properties['Nearest_Pipe_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Street_Name'] !== null ? autolinker.link(String(feature.properties['Street_Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Inspection_Date'] !== null ? autolinker.link(String(feature.properties['Inspection_Date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Status_Color'] !== null ? autolinker.link(String(feature.properties['Status_Color']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Building_ID'] !== null ? autolinker.link(String(feature.properties['Building_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Diameter'] !== null ? autolinker.link(String(feature.properties['Diameter']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Hydrants_6_0() {
+            return {
+                pane: 'pane_Hydrants_6',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/Hydrants_6.svg',
+            iconSize: [12.16, 12.16]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Hydrants_6');
+        map.getPane('pane_Hydrants_6').style.zIndex = 406;
+        map.getPane('pane_Hydrants_6').style['mix-blend-mode'] = 'normal';
+        var layer_Hydrants_6 = new L.geoJson(json_Hydrants_6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Hydrants_6',
+            layerName: 'layer_Hydrants_6',
+            pane: 'pane_Hydrants_6',
+            onEachFeature: pop_Hydrants_6,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_Hydrants_6_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Hydrants_6);
+        map.addLayer(layer_Hydrants_6);
+        setBounds();
+        var i = 0;
+        layer_DMA_Boundaries_SummarizeWithin_0.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['DMA_ID'] !== null?String('<div style="color: #323232; font-size: 4pt; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['DMA_ID']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_DMA_Boundaries_SummarizeWithin_0'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        var i = 0;
+        layer_Pipes_DMA_1.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['Diameter'] !== null?String('<div style="color: #323232; font-size: 4pt; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['Diameter']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Pipes_DMA_1'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_DMA_Boundaries_SummarizeWithin_0,layer_Pipes_DMA_1]);
+        map.on("zoomend", function(){
+            resetLabels([layer_DMA_Boundaries_SummarizeWithin_0,layer_Pipes_DMA_1]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_DMA_Boundaries_SummarizeWithin_0,layer_Pipes_DMA_1]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_DMA_Boundaries_SummarizeWithin_0,layer_Pipes_DMA_1]);
+        });
+        </script>        
+    </body>
+</html>
